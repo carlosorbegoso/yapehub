@@ -47,14 +47,13 @@ data class YapeNotificationResponse(
 
 @Serializable
 data class YapeNotificationData(
-    val id: Long,
-    val transactionId: String,
-    val amount: Double,
-    val currency: String,
-    val sellerId: Int,
-    val sender: String,
-    val status: String,
-    val timestamp: Long
+    val notificationId: Long? = null,
+    val transactionId: String? = null,
+    val amount: Double? = null,
+    val senderName: String? = null,
+    val status: String? = null,
+    val processedAt: String? = null,
+    val message: String? = null
 )
 
 @Serializable

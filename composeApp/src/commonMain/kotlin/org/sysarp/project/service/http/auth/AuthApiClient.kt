@@ -143,6 +143,7 @@ class AuthApiClient : BaseApiClient() {
             
             val response = client.post("$baseUrl/api/auth/refresh") {
                 contentType(ContentType.Application.Json)
+                header("X-Auth-Token", refreshToken)
                 setBody(RefreshTokenRequest(refreshToken = refreshToken))
             }
             

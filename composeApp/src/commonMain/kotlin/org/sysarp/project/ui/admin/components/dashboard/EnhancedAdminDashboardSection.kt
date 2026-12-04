@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.sysarp.project.utils.formatCurrencyNoDecimals
 import org.sysarp.project.viewmodel.admin.EnhancedAdminDashboardData
+import org.sysarp.project.utils.toFixed
 
 /**
  * Sección mejorada del dashboard del administrador que aprovecha todos los datos de la nueva API
@@ -144,7 +145,7 @@ private fun ExecutiveSummaryCard(data: EnhancedAdminDashboardData) {
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = "${String.format("%.1f", successRate)}%",
+                    text = "${(successRate).toFixed(1)}%",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (successRate >= 80) Color(0xFF4CAF50) else if (successRate >= 60) Color(0xFFFF9800) else Color(0xFFF44336)
@@ -200,7 +201,7 @@ private fun SalesMetricsCard(data: EnhancedAdminDashboardData) {
                 
                 SalesMetricItem(
                     label = "Crecimiento",
-                    value = "${String.format("%.1f", data.overview.salesGrowth)}%",
+                    value = "${(data.overview.salesGrowth).toFixed(1)}%",
                     color = if (data.overview.salesGrowth >= 0) Color(0xFF4CAF50) else Color(0xFFF44336),
                     modifier = Modifier.weight(1f)
                 )
@@ -392,21 +393,21 @@ private fun PerformanceMetricsCard(data: EnhancedAdminDashboardData) {
             ) {
                 PerformanceMetricItem(
                     label = "Tiempo Promedio",
-                    value = "${String.format("%.1f", data.performanceMetrics.averageConfirmationTime)} min",
+                    value = "${(data.performanceMetrics.averageConfirmationTime).toFixed(1)} min",
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
                 
                 PerformanceMetricItem(
                     label = "Tasa de Reclamo",
-                    value = "${String.format("%.1f", data.performanceMetrics.claimRate)}%",
+                    value = "${(data.performanceMetrics.claimRate).toFixed(1)}%",
                     color = Color(0xFF4CAF50),
                     modifier = Modifier.weight(1f)
                 )
                 
                 PerformanceMetricItem(
                     label = "Tasa de Rechazo",
-                    value = "${String.format("%.1f", data.performanceMetrics.rejectionRate)}%",
+                    value = "${(data.performanceMetrics.rejectionRate).toFixed(1)}%",
                     color = if (data.performanceMetrics.rejectionRate > 10) Color(0xFFF44336) else Color(0xFFFF9800),
                     modifier = Modifier.weight(1f)
                 )
@@ -565,7 +566,7 @@ private fun TransactionStatusItem(
         if (total > 0) {
             val percentage = (count.toFloat() / total.toFloat()) * 100
             Text(
-                text = "${String.format("%.0f", percentage)}%",
+                text = "${(percentage).toFixed(0)}%",
                 style = MaterialTheme.typography.bodySmall,
                 color = color.copy(alpha = 0.8f)
             )

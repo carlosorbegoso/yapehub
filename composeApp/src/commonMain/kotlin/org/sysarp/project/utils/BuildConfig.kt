@@ -18,15 +18,15 @@ object BuildConfig {
      * Configuración actual del entorno
      * Cambiar este valor para alternar entre entornos
      */
-    val CURRENT_ENVIRONMENT = Environment.PRODUCTION
+    val CURRENT_ENVIRONMENT = Environment.DEVELOPMENT
     
     /**
      * Configuraciones por entorno
      */
     private val environmentConfigs = mapOf(
         Environment.DEVELOPMENT to EnvironmentConfig(
-            baseUrl = "https://ks9ql0l7-8080.brs.devtunnels.ms",
-            websocketUrl = "wss://ks9ql0l7-8080.brs.devtunnels.ms",
+            baseUrl = "http://192.168.0.246:8080",
+            websocketUrl = "ws://192.168.0.246:8080",
             isDebug = true,
             enableLogging = true,
             timeoutSeconds = 60L,

@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.sysarp.project.data.AuthState
 import org.sysarp.project.service.auth.AuthService
+import org.sysarp.project.utils.getCurrentTimeMillis
 
 /**
  * Componente que maneja automáticamente la expiración de tokens
@@ -33,7 +34,7 @@ fun TokenExpirationHandler(
     LaunchedEffect(authState, userProfile) {
         if (authState == AuthState.AUTHENTICATED && userProfile != null) {
             while (true) {
-                val currentTime = System.currentTimeMillis()
+                val currentTime = getCurrentTimeMillis()
                 
                 // Solo verificar si ha pasado el intervalo
                 if (currentTime - lastCheckTime >= checkIntervalMs) {

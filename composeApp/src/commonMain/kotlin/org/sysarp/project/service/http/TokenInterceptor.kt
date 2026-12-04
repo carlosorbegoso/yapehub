@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import org.sysarp.project.service.auth.AuthService
+import org.sysarp.project.utils.getCurrentTimeMillis
 
 /**
  * Interceptor que maneja automáticamente la expiración de tokens
@@ -131,7 +132,7 @@ data class TokenExpiredEvent(
     val statusCode: Int,
     val message: String,
     val errorCode: String? = null,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = getCurrentTimeMillis()
 )
 
 /**

@@ -24,7 +24,6 @@ gradle-app.setting
 *.swo
 
 # Archivos de configuración específicos del desarrollador
-gradle.properties
 gradle.properties.local
 signing.properties
 

@@ -9,6 +9,7 @@ import org.sysarp.project.data.LoginUserData
 import org.sysarp.project.data.SellerLoginByPhoneResponse
 import org.sysarp.project.data.UserProfile
 import org.sysarp.project.data.ValidateAffiliationCodeResponse
+import org.sysarp.project.service.capture.SessionVault
 import org.sysarp.project.service.http.AuthApiClient
 import org.sysarp.project.utils.ErrorInfo
 import org.sysarp.project.utils.ErrorManager
@@ -115,6 +116,7 @@ class AuthService {
                             response.data.refreshToken,
                             response.data.expiresIn
                         )
+                        SessionVault.rememberAdmin(loginData.id)
                         
                         _authState.value = AuthState.AUTHENTICATED
                         
@@ -261,6 +263,7 @@ class AuthService {
         sellerId: Int?,
         affiliationCode: String? = null
     ) {
+        SessionVault.rememberAdmin(null)
         _userProfile.value = UserProfileFactory.createSellerProfile(
             id = id,
             name = name,
@@ -344,6 +347,7 @@ class AuthService {
                             response.data.refreshToken,
                             response.data.expiresIn
                         )
+                        SessionVault.rememberAdmin(loginData.id)
                         
                         _authState.value = AuthState.AUTHENTICATED
                         
