@@ -1,6 +1,11 @@
 package org.sysarp.project.service.capture
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import org.sysarp.project.utils.getCurrentTimeMillis
 
 /**
@@ -23,7 +28,7 @@ object SessionVault {
             PersistedSession(
                 accessToken = accessToken,
                 refreshToken = refreshToken ?: current?.refreshToken,
-                expiresAt = getCurrentTimeMillis() + expiresInSeconds * 1000L,
+                expiresAt = jwtExpiry(accessToken) ?: (getCurrentTimeMillis() + expiresInSeconds * 1000L),
                 adminId = current?.adminId,
             )
         )
@@ -37,6 +42,13 @@ object SessionVault {
     fun clear() {
         storage?.delete(SESSION_KEY)
     }
+
+    @OptIn(ExperimentalEncodingApi::class)
+    private fun jwtExpiry(token: String): Long? = runCatching {
+        val payload = token.split(".")[1]
+        val decoded = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL).decode(payload).decodeToString()
+        json.parseToJsonElement(decoded).jsonObject["exp"]?.jsonPrimitive?.long?.times(1000)
+    }.getOrNull()
 
     private fun save(session: PersistedSession) {
         storage?.write(SESSION_KEY, json.encodeToString(PersistedSession.serializer(), session))

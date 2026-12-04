@@ -15,8 +15,8 @@ object IosCaptureBridge {
     @Throws(Exception::class)
     suspend fun capture(app: String, title: String, body: String): String {
         val service = requireNotNull(YapeCapture.service) { "YapeHub capture not installed" }
-        service.retryPending()
         val capture = service.capture(app, title, body)
+        service.retryPending()
         return when (capture.state) {
             CaptureState.SENT -> "Pago enviado a YapeHub"
             CaptureState.IGNORED -> "Notificación ignorada: ${capture.detail}"

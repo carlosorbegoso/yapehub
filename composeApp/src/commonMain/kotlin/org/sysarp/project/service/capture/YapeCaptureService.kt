@@ -68,10 +68,13 @@ class YapeCaptureService(
     private suspend fun send(capture: CapturedNotification): CapturedNotification {
         val session = validSession()
         val adminId = session?.adminId
-        val result = when {
+        var result = when {
             session == null -> fail(capture, "Inicia sesión como administrador en YapeHub")
             adminId == null -> fail(capture, "La sesión guardada no es de administrador")
             else -> post(capture, adminId, session.accessToken)
+        }
+        if (adminId != null && result.detail?.contains("401") == true) {
+            refreshSession(SessionVault.load())?.let { result = post(capture, adminId, it.accessToken) }
         }
         upsert(result)
         return result
@@ -105,7 +108,11 @@ class YapeCaptureService(
     private suspend fun validSession(): PersistedSession? {
         val session = SessionVault.load() ?: return null
         if (now() < session.expiresAt - TOKEN_REFRESH_MARGIN_MS) return session
-        val refreshToken = session.refreshToken ?: return null
+        return refreshSession(session)
+    }
+
+    private suspend fun refreshSession(session: PersistedSession?): PersistedSession? {
+        val refreshToken = session?.refreshToken ?: return null
         val refreshed = authApi.refreshToken(refreshToken).getOrNull()?.data ?: return null
         SessionVault.saveTokens(refreshed.accessToken, refreshToken, refreshed.expiresIn)
         return SessionVault.load()
