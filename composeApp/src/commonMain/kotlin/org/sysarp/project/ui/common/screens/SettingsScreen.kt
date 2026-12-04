@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
+import org.sysarp.project.service.capture.YapeCapture
+import org.sysarp.project.ui.common.components.YapeCaptureSetupCard
 import org.sysarp.project.viewmodel.YapeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +47,7 @@ fun SettingsScreen(
     viewModel: YapeViewModel = koinInject() // Koin provides the ViewModel
 ) {
     val currentUser by viewModel.currentUser.collectAsState()
+    val captureService = YapeCapture.service
     
     Scaffold(
         topBar = {
@@ -66,9 +71,10 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = if (captureService == null) Arrangement.Center else Arrangement.Top
         ) {
             // Icono principal
             Icon(
@@ -159,6 +165,10 @@ fun SettingsScreen(
                             )
                         }
                     }
+                }
+                if (captureService != null) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    YapeCaptureSetupCard(captureService)
                 }
             } else {
                 // Para vendedores, mostrar mensaje simple

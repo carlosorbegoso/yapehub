@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.sysarp.project.viewmodel.admin.EnhancedAdminDashboardData
+import org.sysarp.project.utils.toFixed
 
 /**
  * Sección de métricas de rendimiento del administrador
@@ -82,7 +83,7 @@ fun AdminPerformanceSection(
                 ) {
                     PerformanceMetricItem(
                         title = "Tiempo Promedio",
-                        value = "${String.format("%.1f", enhancedData.performanceMetrics.averageConfirmationTime)} min",
+                        value = "${(enhancedData.performanceMetrics.averageConfirmationTime).toFixed(1)} min",
                         icon = Icons.Default.Schedule,
                         color = Color(0xFF3B82F6), // Azul brillante
                         modifier = Modifier.weight(1f)
@@ -90,7 +91,7 @@ fun AdminPerformanceSection(
                     
                     PerformanceMetricItem(
                         title = "Tasa de Reclamo",
-                        value = "${String.format("%.1f", enhancedData.performanceMetrics.claimRate)}%",
+                        value = "${(enhancedData.performanceMetrics.claimRate).toFixed(1)}%",
                         icon = Icons.Default.TrendingUp,
                         color = Color(0xFF10B981), // Verde esmeralda
                         modifier = Modifier.weight(1f)
@@ -109,7 +110,7 @@ fun AdminPerformanceSection(
                 ) {
                     PerformanceMetricItem(
                         title = "Tasa de Rechazo",
-                        value = "${String.format("%.1f", enhancedData.performanceMetrics.rejectionRate)}%",
+                        value = "${(enhancedData.performanceMetrics.rejectionRate).toFixed(1)}%",
                         icon = Icons.Default.Cancel,
                         color = if (enhancedData.performanceMetrics.rejectionRate > 10) Color(0xFFEF4444) else Color(0xFFF59E0B), // Rojo y amarillo modernos
                         modifier = Modifier.weight(1f)

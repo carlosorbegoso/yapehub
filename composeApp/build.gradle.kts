@@ -61,6 +61,8 @@ kotlin {
 
             // Koin for Android
             implementation(libs.koin.android)
+            implementation(libs.koin.androidx.compose)
+            implementation(libs.lottie.compose)
             
             // AndroidX Startup - explicitly add to resolve version conflicts
             implementation(libs.androidx.startup.runtime)
@@ -81,9 +83,6 @@ kotlin {
             // Material Icons - Usando la versión latest por defecto
             implementation(compose.materialIconsExtended)
 
-            // Lottie for animations
-            implementation(libs.lottie.compose)
-
             
             // Kotlinx
             implementation(libs.kotlinx.datetime)
@@ -102,7 +101,7 @@ kotlin {
 
             // Koin
             implementation(libs.koin.core)
-            implementation(libs.koin.androidx.compose)
+            implementation(libs.koin.compose)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.ios)

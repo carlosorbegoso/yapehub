@@ -3,6 +3,7 @@ package org.sysarp.project.service.auth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.sysarp.project.service.capture.SessionVault
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -43,6 +44,7 @@ class TokenManager {
 
         _accessToken.value = accessToken
         _refreshToken.value = refreshToken
+        SessionVault.saveTokens(accessToken, refreshToken, expiresInSeconds)
 
         val now = Clock.System.now()
         _sessionExpiryTime.value = now.toEpochMilliseconds() + (expiresInSeconds * 1000L)
@@ -93,6 +95,7 @@ class TokenManager {
         _refreshToken.value = null
         _sessionExpiryTime.value = null
         _lastActivityTime.value = null
+        SessionVault.clear()
     }
 
     /**
@@ -105,6 +108,7 @@ class TokenManager {
         }
 
         _accessToken.value = newAccessToken
+        SessionVault.saveTokens(newAccessToken, _refreshToken.value, expiresInSeconds)
 
         val now = Clock.System.now()
         _sessionExpiryTime.value = now.toEpochMilliseconds() + (expiresInSeconds * 1000L)

@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.sysarp.project.data.UnifiedOverviewData
 import org.sysarp.project.utils.formatCurrencyNoDecimals
+import org.sysarp.project.utils.toFixed
 
 /**
  * Sección mejorada de resumen del vendedor que aprovecha los nuevos campos de la API
@@ -160,7 +161,7 @@ fun EnhancedSellerOverviewSection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "${String.format("%.1f", successRate)}%",
+                        text = "${(successRate).toFixed(1)}%",
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (successRate >= 80) Color(0xFF4CAF50) else if (successRate >= 60) Color(0xFFFF9800) else Color(0xFFF44336)
@@ -230,7 +231,7 @@ private fun TransactionStatusItem(
         if (total > 0) {
             val percentage = (count.toFloat() / total.toFloat()) * 100
             Text(
-                text = "${String.format("%.0f", percentage)}%",
+                text = "${(percentage).toFixed(0)}%",
                 style = MaterialTheme.typography.bodySmall,
                 color = color.copy(alpha = 0.8f)
             )

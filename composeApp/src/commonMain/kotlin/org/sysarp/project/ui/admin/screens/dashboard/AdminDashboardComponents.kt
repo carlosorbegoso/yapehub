@@ -37,6 +37,7 @@ import org.sysarp.project.data.PerformanceMetricsData
 import org.sysarp.project.data.QuickSummaryData
 import org.sysarp.project.ui.common.components.charts.PerformanceMetricsPieChart
 import org.sysarp.project.utils.formatTimeOnly
+import org.sysarp.project.utils.toFixed
 
 /**
  * Componentes UI principales para AdminDashboardScreen
@@ -97,7 +98,7 @@ fun QuickStatsSection(
                     )
                     4 -> StatCard(
                         title = "Confirmadas",
-                        value = "${quickSummaryData.confirmedTransactions} (${if (quickSummaryData.totalTransactions > 0) String.format("%.0f", (quickSummaryData.confirmedTransactions.toFloat() / quickSummaryData.totalTransactions.toFloat()) * 100) else "0"}%)",
+                        value = "${quickSummaryData.confirmedTransactions} (${if (quickSummaryData.totalTransactions > 0) ((quickSummaryData.confirmedTransactions.toFloat() / quickSummaryData.totalTransactions.toFloat()) * 100).toFixed(0) else "0"}%)",
                         icon = Icons.Default.CheckCircle,
                         color = androidx.compose.ui.graphics.Color(0xFF00BCD4) // Cian moderno
                     )

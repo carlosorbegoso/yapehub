@@ -170,7 +170,7 @@ class ExampleService {
                 delay(2000)
                 
                 // Simular error aleatorio
-                if (Math.random() > 0.5) {
+                if (kotlin.random.Random.nextDouble() > 0.5) {
                     throw Exception("Error simulado")
                 }
                 

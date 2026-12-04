@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import org.sysarp.project.ui.components.seller_dashboard.cards.SellerStatCard
 import org.sysarp.project.utils.formatCurrencyNoDecimals
 import org.sysarp.project.viewmodel.admin.EnhancedAdminDashboardData
+import org.sysarp.project.utils.toFixed
 
 /**
  * Sección de estadísticas del administrador
@@ -37,7 +38,7 @@ fun AdminStatsSection(
             text = if (enhancedData != null) {
                 "Total: ${enhancedData.overview.totalTransactions} transacciones • Tasa de éxito: ${
                     if (enhancedData.overview.totalTransactions > 0) 
-                        String.format("%.1f", (enhancedData.overview.confirmedTransactions.toFloat() / enhancedData.overview.totalTransactions.toFloat()) * 100)
+                        ((enhancedData.overview.confirmedTransactions.toFloat() / enhancedData.overview.totalTransactions.toFloat()) * 100).toFixed(1)
                     else "0"
                 }%"
             } else {

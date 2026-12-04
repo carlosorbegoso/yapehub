@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.sysarp.project.utils.getCurrentTimeMillis
 
 /**
  * Estado global para manejar loading en toda la aplicación
@@ -59,13 +60,13 @@ class LoadingState {
         operation: suspend () -> T
     ): T {
         show(message, canDismiss)
-        val startTime = System.currentTimeMillis()
+        val startTime = getCurrentTimeMillis()
         
         return try {
             val result = operation()
             
             // Asegurar duración mínima
-            val elapsed = System.currentTimeMillis() - startTime
+            val elapsed = getCurrentTimeMillis() - startTime
             if (elapsed < minDuration) {
                 delay(minDuration - elapsed)
             }

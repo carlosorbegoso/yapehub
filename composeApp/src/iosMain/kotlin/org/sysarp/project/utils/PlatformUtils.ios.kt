@@ -1,6 +1,6 @@
 package org.sysarp.project.utils
 
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 /**
  * Implementación iOS para utilidades de plataforma

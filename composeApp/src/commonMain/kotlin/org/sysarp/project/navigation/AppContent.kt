@@ -435,34 +435,60 @@ private fun UnknownScreenError() {
 
 // ==================== SERVICE CONTAINERS ====================
 
-@Composable
-private fun SellerScreenServices() = object {
-    val sellerService: SellerService = koinInject()
-    val authService: AuthService = koinInject()
-    val statsService: StatsService = koinInject()
-    val webSocketService: PaymentWebSocketService = koinInject()
-    val viewModel: YapeViewModel = koinInject()
-}
+private class SellerScreenServicesHolder(
+    val sellerService: SellerService,
+    val authService: AuthService,
+    val statsService: StatsService,
+    val webSocketService: PaymentWebSocketService,
+    val viewModel: YapeViewModel,
+)
 
 @Composable
-private fun AdminDashboardServices() = object {
-    val authService: AuthService = koinInject()
-    val sellerService: SellerService = koinInject()
-    val statsService: StatsService = koinInject()
-    val affiliationService: AffiliationService = koinInject()
-    val qrService: QRService = koinInject()
-    val branchService: BranchService = koinInject()
-    val webSocketService: PaymentWebSocketService = koinInject()
-}
+private fun SellerScreenServices() = SellerScreenServicesHolder(
+    sellerService = koinInject(),
+    authService = koinInject(),
+    statsService = koinInject(),
+    webSocketService = koinInject(),
+    viewModel = koinInject(),
+)
+
+private class AdminDashboardServicesHolder(
+    val authService: AuthService,
+    val sellerService: SellerService,
+    val statsService: StatsService,
+    val affiliationService: AffiliationService,
+    val qrService: QRService,
+    val branchService: BranchService,
+    val webSocketService: PaymentWebSocketService,
+)
 
 @Composable
-private fun SellerDashboardServices() = object {
-    val authService: AuthService = koinInject()
-    val paymentService: PaymentService = koinInject()
-    val statsService: StatsService = koinInject()
-    val webSocketService: PaymentWebSocketService = koinInject()
-    val hybridNotificationManager: HybridNotificationManager = koinInject()
-}
+private fun AdminDashboardServices() = AdminDashboardServicesHolder(
+    authService = koinInject(),
+    sellerService = koinInject(),
+    statsService = koinInject(),
+    affiliationService = koinInject(),
+    qrService = koinInject(),
+    branchService = koinInject(),
+    webSocketService = koinInject(),
+)
+
+private class SellerDashboardServicesHolder(
+    val authService: AuthService,
+    val paymentService: PaymentService,
+    val statsService: StatsService,
+    val webSocketService: PaymentWebSocketService,
+    val hybridNotificationManager: HybridNotificationManager,
+)
+
+@Composable
+private fun SellerDashboardServices() = SellerDashboardServicesHolder(
+    authService = koinInject(),
+    paymentService = koinInject(),
+    statsService = koinInject(),
+    webSocketService = koinInject(),
+    hybridNotificationManager = koinInject(),
+)
 
 // ==================== NAVIGATION HANDLERS ====================
 
