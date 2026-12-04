@@ -104,7 +104,14 @@ class YapeCaptureService(
         val attempted = capture.copy(attempts = capture.attempts + 1)
         return response.fold(
             onSuccess = { attempted.copy(state = CaptureState.SENT, detail = it.message) },
-            onFailure = { attempted.copy(state = CaptureState.FAILED, detail = it.message ?: "Error de red") },
+            onFailure = {
+                val message = it.message.orEmpty()
+                if (message.contains("duplicate", ignoreCase = true)) {
+                    attempted.copy(state = CaptureState.SENT, detail = "Ya estaba registrado")
+                } else {
+                    attempted.copy(state = CaptureState.FAILED, detail = message.ifBlank { "Error de red" })
+                }
+            },
         )
     }
 

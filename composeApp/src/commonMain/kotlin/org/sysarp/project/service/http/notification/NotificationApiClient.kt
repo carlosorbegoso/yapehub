@@ -1,6 +1,7 @@
 package org.sysarp.project.service.http
 
 import io.ktor.client.call.body
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -53,7 +54,7 @@ class NotificationApiClient : BaseApiClient() {
                 val notificationResponse = response.body<YapeNotificationApiResponse>()
                 Result.success(notificationResponse)
             } else {
-                val errorMessage = "Error enviando notificación de Yape: ${response.status}"
+                val errorMessage = "Error enviando notificación de Yape: ${response.status} ${runCatching { response.bodyAsText() }.getOrDefault("")}"
                 logError("NOTIFICATION_API", errorMessage)
                 Result.failure(Exception(errorMessage))
             }
