@@ -39,6 +39,28 @@ private val setupSteps = listOf(
 )
 
 @Composable
+fun YapeCaptureStatus(service: YapeCaptureService, modifier: Modifier = Modifier) {
+    val captures by service.captures.collectAsState()
+    val lastSent = captures.firstOrNull { it.state == CaptureState.SENT }
+    val needsAttention = captures.any { it.state == CaptureState.FAILED || it.state == CaptureState.PENDING }
+    if (lastSent == null || needsAttention) {
+        YapeCaptureSetupCard(service, modifier)
+        return
+    }
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("●", color = Color(0xFF1B873F), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            "Captura de Yape activa · último yapeo ${minutesAgo(lastSent.receivedAt)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 fun YapeCaptureSetupCard(service: YapeCaptureService, modifier: Modifier = Modifier) {
     val captures by service.captures.collectAsState()
     val scope = rememberCoroutineScope()
@@ -69,13 +91,16 @@ fun YapeCaptureSetupCard(service: YapeCaptureService, modifier: Modifier = Modif
             } else {
                 HorizontalDivider()
                 captures.take(10).forEach { CaptureRow(it) }
+                val hasRetryable = captures.any { it.state == CaptureState.FAILED || it.state == CaptureState.PENDING }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
-                        scope.launch {
-                            val sent = service.retryPending(force = true)
-                            retryMessage = if (sent == 0) "No hay pagos pendientes que se puedan enviar" else "$sent pago(s) enviados"
-                        }
-                    }) { Text("Reintentar pendientes") }
+                    if (hasRetryable) {
+                        OutlinedButton(onClick = {
+                            scope.launch {
+                                val sent = service.retryPending(force = true)
+                                retryMessage = if (sent == 0) "No hay pagos pendientes que se puedan enviar" else "$sent pago(s) enviados"
+                            }
+                        }) { Text("Reintentar pendientes") }
+                    }
                     OutlinedButton(onClick = { service.clearHistory() }) { Text("Limpiar") }
                 }
                 retryMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

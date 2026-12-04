@@ -64,9 +64,9 @@ fun AdminDashboardContent(
             )
 
             org.sysarp.project.service.capture.YapeCapture.service?.let { captureService ->
-                org.sysarp.project.ui.common.components.YapeCaptureSetupCard(
+                org.sysarp.project.ui.common.components.YapeCaptureStatus(
                     service = captureService,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 24.dp)
                 )
             }
 
