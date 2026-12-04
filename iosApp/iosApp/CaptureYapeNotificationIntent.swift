@@ -9,6 +9,9 @@ struct CaptureYapeNotificationIntent: AppIntent {
     static let openAppWhenRun = false
     static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
+    @Parameter(title: "Notificación", inputConnectionBehavior: .connectToPreviousIntentResult)
+    var notification: String?
+
     @Parameter(title: "Título")
     var notificationTitle: String?
 
@@ -19,20 +22,34 @@ struct CaptureYapeNotificationIntent: AppIntent {
     var app: String
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Capturar \(\.$notificationTitle) \(\.$body)") {
+        Summary("Capturar \(\.$notification)") {
+            \.$notificationTitle
+            \.$body
             \.$app
         }
     }
 
+    private static let unresolvedPlaceholders: Set<String> = [
+        "", "notification", "notificación", "body", "cuerpo", "title", "título", "shortcut input",
+    ]
+
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         CaptureSetup.install()
-        let result = try await IosCaptureBridge.shared.capture(
-            app: app,
-            title: notificationTitle ?? "",
-            body: body ?? ""
-        )
+        let title = resolved(notificationTitle)
+        let text = [resolved(body), resolved(notification)]
+            .filter { !$0.isEmpty }
+            .joined(separator: ". ")
+        guard !(title.isEmpty && text.isEmpty) else {
+            return .result(value: "YapeHub no recibió el texto de la notificación: en Atajos elige la variable Notificación (con el ícono de campana), no texto escrito.")
+        }
+        let result = try await IosCaptureBridge.shared.capture(app: app, title: title, body: text)
         return .result(value: result)
+    }
+
+    private func resolved(_ value: String?) -> String {
+        let text = (value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return Self.unresolvedPlaceholders.contains(text.lowercased()) ? "" : text
     }
 }
 
