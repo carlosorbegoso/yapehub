@@ -51,10 +51,11 @@ class YapeCaptureService(
         if (isPayment) send(capture) else capture
     }
 
-    suspend fun retryPending(): Int = mutex.withLock {
+    suspend fun retryPending(force: Boolean = false): Int = mutex.withLock {
         val retryable = _captures.value.filter {
-            (it.state == CaptureState.PENDING || it.state == CaptureState.FAILED) &&
-                it.attempts < MAX_ATTEMPTS &&
+            (it.state == CaptureState.PENDING || it.state == CaptureState.FAILED ||
+                (force && it.state == CaptureState.IGNORED && YapeNotificationText.isIncomingPayment(it.title, it.body))) &&
+                (force || it.attempts < MAX_ATTEMPTS) &&
                 now() - it.receivedAt < RETRY_WINDOW_MS
         }
         retryable.count { send(it).state == CaptureState.SENT }
@@ -81,13 +82,15 @@ class YapeCaptureService(
     }
 
     private suspend fun post(capture: CapturedNotification, adminId: Int, accessToken: String): CapturedNotification {
+        // The backend rejects notifications older than 30 minutes; a late retry is still a real payment.
+        val sentAt = if (now() - capture.receivedAt > RESTAMP_AFTER_MS) now() else capture.receivedAt
         val payload = buildJsonObject {
             put("packageName", "ios.${capture.app.lowercase()}")
             put("title", capture.title)
             put("text", capture.body)
             put("bigText", "")
             put("fullText", capture.body)
-            put("timestamp", capture.receivedAt)
+            put("timestamp", sentAt)
             put("notificationId", capture.id)
         }.toString()
         val encrypted = EncryptionUtils.encryptWithKey(payload, deviceFingerprint)
@@ -95,7 +98,7 @@ class YapeCaptureService(
             adminId = adminId,
             encryptedNotification = encrypted,
             deviceFingerprint = deviceFingerprint,
-            timestamp = capture.receivedAt,
+            timestamp = sentAt,
             accessToken = accessToken,
         )
         val attempted = capture.copy(attempts = capture.attempts + 1)
@@ -114,7 +117,7 @@ class YapeCaptureService(
     private suspend fun refreshSession(session: PersistedSession?): PersistedSession? {
         val refreshToken = session?.refreshToken ?: return null
         val refreshed = authApi.refreshToken(refreshToken).getOrNull()?.data ?: return null
-        SessionVault.saveTokens(refreshed.accessToken, refreshToken, refreshed.expiresIn)
+        SessionVault.saveTokens(refreshed.accessToken, refreshed.refreshToken ?: refreshToken, refreshed.expiresIn)
         return SessionVault.load()
     }
 
@@ -143,7 +146,8 @@ class YapeCaptureService(
         const val MAX_HISTORY = 100
         const val MAX_ATTEMPTS = 5
         const val DUPLICATE_WINDOW_MS = 2 * 60 * 1000L
-        const val RETRY_WINDOW_MS = 25 * 60 * 1000L
+        const val RETRY_WINDOW_MS = 24 * 60 * 60 * 1000L
+        const val RESTAMP_AFTER_MS = 20 * 60 * 1000L
         const val TOKEN_REFRESH_MARGIN_MS = 60 * 1000L
     }
 }

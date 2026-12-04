@@ -72,7 +72,7 @@ fun YapeCaptureSetupCard(service: YapeCaptureService, modifier: Modifier = Modif
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            val sent = service.retryPending()
+                            val sent = service.retryPending(force = true)
                             retryMessage = if (sent == 0) "No hay pagos pendientes que se puedan enviar" else "$sent pago(s) enviados"
                         }
                     }) { Text("Reintentar pendientes") }
