@@ -105,7 +105,7 @@ fun SettingsScreen(
             
             Spacer(modifier = Modifier.height(32.dp))
             
-            if (currentUser?.role == org.sysarp.project.data.UserRole.ADMIN) {
+            if (currentUser?.role == org.sysarp.project.data.UserRole.ADMIN || org.sysarp.project.service.capture.SessionVault.load()?.adminId != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(

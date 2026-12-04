@@ -63,6 +63,13 @@ fun AdminDashboardContent(
                 connectionState = connectionState
             )
 
+            org.sysarp.project.service.capture.YapeCapture.service?.let { captureService ->
+                org.sysarp.project.ui.common.components.YapeCaptureSetupCard(
+                    service = captureService,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
             // Sección de estadísticas del administrador (similar a SellerStatsSection)
             AdminStatsSection(
                 enhancedData = enhancedData,
